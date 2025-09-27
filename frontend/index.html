@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>News Digest Subscription</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body
+    class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white"
+  >
+    <!-- Card -->
+    <div
+      class="bg-white/10 backdrop-blur-xl rounded-2xl shadow-xl p-8 w-full max-w-md"
+    >
+      <h1 class="text-2xl font-bold text-center mb-6">📰 News Digest</h1>
+      <p class="text-gray-300 text-center mb-6">
+        Get top headlines & weather updates in your inbox
+      </p>
+
+      <!-- Form -->
+      <form id="subscribeForm" class="space-y-4">
+        <!-- Email -->
+        <div>
+          <label class="block text-sm font-medium">Email</label>
+          <input
+            type="email"
+            id="email"
+            required
+            class="w-full px-4 py-2 rounded-lg bg-gray-800 text-white focus:ring-2 focus:ring-blue-500 outline-none"
+            placeholder="Enter your email"
+          />
+        </div>
+
+        <!-- Topic -->
+        <div>
+          <label class="block text-sm font-medium">Topic</label>
+          <select
+            id="topic"
+            required
+            class="w-full px-4 py-2 rounded-lg bg-gray-800 text-white focus:ring-2 focus:ring-blue-500 outline-none"
+          >
+            <option value="climate">Climate</option>
+            <option value="technology">Technology</option>
+            <option value="sports">Sports</option>
+            <option value="politics">Politics</option>
+            <option value="healthcare">Healthcare</option>
+            <option value="business">Business</option>
+            <option value="science">Science</option>
+            <option value="education">Education</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="offers">Offers</option>
+          </select>
+        </div>
+
+        <!-- Region -->
+        <div>
+          <label class="block text-sm font-medium">Region</label>
+          <select
+            id="region"
+            required
+            class="w-full px-4 py-2 rounded-lg bg-gray-800 text-white focus:ring-2 focus:ring-blue-500 outline-none"
+          >
+            <option value="india">India</option>
+            <option value="usa">USA</option>
+            <option value="uk">UK</option>
+            <option value="canada">Canada</option>
+            <option value="australia">Australia</option>
+            <option value="germany">Germany</option>
+            <option value="france">France</option>
+            <option value="japan">Japan</option>
+            <option value="china">China</option>
+            <option value="brazil">Brazil</option>
+          </select>
+        </div>
+
+        <!-- Frequency -->
+        <div>
+          <label class="block text-sm font-medium">Frequency</label>
+          <select
+            id="frequency"
+            required
+            class="w-full px-4 py-2 rounded-lg bg-gray-800 text-white focus:ring-2 focus:ring-blue-500 outline-none"
+          >
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+          </select>
+        </div>
+
+        <!-- Button -->
+        <button
+          type="submit"
+          class="w-full bg-blue-600 hover:bg-blue-700 transition-colors px-4 py-2 rounded-lg font-semibold"
+        >
+          Subscribe
+        </button>
+      </form>
+
+      <!-- Status Message -->
+      <div id="statusMessage" class="mt-4 text-center text-sm hidden"></div>
+
+      <!-- Headlines Section -->
+      <div id="headlinesSection" class="mt-6 hidden">
+        <h2 class="text-xl font-bold mb-2">📰 Latest Headlines</h2>
+        <ul
+          id="headlinesList"
+          class="list-disc list-inside space-y-1 text-gray-300"
+        ></ul>
+      </div>
+    </div>
+
+    <script>
+      document
+        .getElementById("subscribeForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const email = document.getElementById("email").value;
+          const topic = document.getElementById("topic").value;
+          const region = document.getElementById("region").value;
+          const frequency = document.getElementById("frequency").value;
+          const statusMessage = document.getElementById("statusMessage");
+
+          const res = await fetch("http://127.0.0.1:5000/subscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, topic, region, frequency }),
+          });
+
+          const data = await res.json();
+          statusMessage.classList.remove("hidden");
+
+          if (data.status === "success") {
+            statusMessage.textContent =
+              "✅ Subscription successful! Check your inbox.";
+            statusMessage.classList.add("text-green-400");
+            statusMessage.classList.remove("text-red-400");
+
+            // Show headlines
+            const headlinesSection =
+              document.getElementById("headlinesSection");
+            const headlinesList = document.getElementById("headlinesList");
+            headlinesList.innerHTML = "";
+
+            if (data.headlines && data.headlines.length > 0) {
+              data.headlines.forEach((h) => {
+                const li = document.createElement("li");
+                li.textContent = h;
+                headlinesList.appendChild(li);
+              });
+              headlinesSection.classList.remove("hidden");
+            }
+          } else {
+            statusMessage.textContent = "❌ " + data.message;
+            statusMessage.classList.add("text-red-400");
+            statusMessage.classList.remove("text-green-400");
+          }
+        });
+    </script>
+  </body>
+</html>
